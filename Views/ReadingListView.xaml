@@ -1,0 +1,109 @@
+<UserControl x:Class="ReadWriteApp.Views.ReadingListView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="clr-namespace:ReadWriteApp.Models"
+             Background="{StaticResource PageBg}">
+    <DockPanel Margin="24">
+        <TextBlock DockPanel.Dock="Top" Text="📚 Мои списки" FontSize="22" FontWeight="Bold"
+                   Foreground="{StaticResource TextPrimary}" Margin="0,0,0,12"/>
+
+        <!-- Вкладки — порядок строго по заданию -->
+        <TabControl DockPanel.Dock="Top" Margin="0,0,0,12" SelectionChanged="Tab_Changed">
+            <TabItem Header="Заброшено" Tag="Abandoned"/>
+            <TabItem Header="В планах" Tag="Planned"/>
+            <TabItem Header="Читаю" Tag="Reading"/>
+            <TabItem Header="Прочитано" Tag="Completed"/>
+        </TabControl>
+
+        <!-- Фильтры -->
+        <Border DockPanel.Dock="Top" Background="White" CornerRadius="8" Padding="12" Margin="0,0,0,12">
+            <Border.Effect>
+                <DropShadowEffect Color="Black" Opacity="0.05" BlurRadius="6" ShadowDepth="1"/>
+            </Border.Effect>
+            <StackPanel>
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="160"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid Grid.Column="0" Margin="0,0,8,0">
+                        <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource InputStyle}"/>
+                        <TextBlock Text="🔍  Поиск по названию или автору..."
+                                   Foreground="#ADB5BD" FontSize="13" Margin="12,0,0,0"
+                                   VerticalAlignment="Center" IsHitTestVisible="False"
+                                   Visibility="{Binding Search, Converter={StaticResource EmptyStringToVisibilityConverter}}"/>
+                    </Grid>
+                    <ComboBox Grid.Column="1" SelectedIndex="0" SelectionChanged="Sort_Changed">
+                        <ComboBoxItem Content="По названию" Tag="title"/>
+                        <ComboBoxItem Content="По рейтингу" Tag="rating"/>
+                    </ComboBox>
+                </Grid>
+                <WrapPanel x:Name="GenresPanel"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Сетка книг -->
+        <ScrollViewer>
+            <ItemsControl ItemsSource="{Binding Books}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type models:Book}">
+                        <Border Style="{StaticResource BookCardStyle}" Width="170">
+                            <StackPanel>
+                                <Border Height="200" CornerRadius="12,12,0,0" ClipToBounds="True" Cursor="Hand"
+                                        MouseLeftButtonUp="BookCard_Click" Tag="{Binding}">
+                                    <Grid>
+                                        <Border CornerRadius="12,12,0,0">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                    <GradientStop Color="#C7D2FE" Offset="0"/>
+                                                    <GradientStop Color="#818CF8" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                            <StackPanel VerticalAlignment="Center" Margin="10">
+                                                <TextBlock Text="📖" FontSize="28" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                                                <TextBlock Text="{Binding Title}" FontSize="11" FontWeight="SemiBold"
+                                                           Foreground="White" TextWrapping="Wrap" TextAlignment="Center" MaxHeight="48"/>
+                                                <TextBlock Text="{Binding Author.DisplayName}" FontSize="10"
+                                                           Foreground="#E0E7FF" TextAlignment="Center" Margin="0,4,0,0"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Image Source="{Binding CoverImagePath}" Stretch="UniformToFill"
+                                               Visibility="{Binding CoverImagePath, Converter={StaticResource NullToVisibilityConverter}}"/>
+                                    </Grid>
+                                </Border>
+                                <StackPanel Margin="10,8,10,10">
+                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="12"
+                                               TextTrimming="CharacterEllipsis" Foreground="#1A1A2E"/>
+                                    <TextBlock Text="{Binding Author.DisplayName}" FontSize="11"
+                                               Foreground="#6C757D" Margin="0,2,0,6"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <ComboBox Grid.Column="0" FontSize="10" Margin="0,0,4,0"
+                                                  SelectionChanged="Move_Changed" Tag="{Binding}" SelectedIndex="0">
+                                            <ComboBoxItem Content="Переместить..." Foreground="#ADB5BD" IsEnabled="False"/>
+                                            <ComboBoxItem Content="→ Читаю"/>
+                                            <ComboBoxItem Content="→ В планах"/>
+                                            <ComboBoxItem Content="→ Прочитано"/>
+                                            <ComboBoxItem Content="→ Заброшено"/>
+                                        </ComboBox>
+                                        <Button Grid.Column="1" Content="🗑" FontSize="12" Cursor="Hand"
+                                                Background="Transparent" BorderThickness="0" Foreground="#DC3545"
+                                                Tag="{Binding}" Click="Remove_Click"/>
+                                    </Grid>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

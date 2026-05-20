@@ -1,0 +1,156 @@
+<UserControl x:Class="ReadWriteApp.Views.BookDetailView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="clr-namespace:ReadWriteApp.Models"
+             Background="{StaticResource PageBg}">
+    <ScrollViewer>
+        <StackPanel Margin="24">
+            <Button Content="← Назад в каталог" HorizontalAlignment="Left" Margin="0,0,0,16"
+                    Style="{StaticResource SecondaryButton}" Command="{Binding GoBackCommand}"/>
+
+            <!-- Заголовок книги -->
+            <Grid Margin="0,0,0,20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="200"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Width="180" Height="250" CornerRadius="8" ClipToBounds="True" Margin="0,0,20,0">
+                    <Border.Effect>
+                        <DropShadowEffect Color="Black" Opacity="0.2" BlurRadius="12" ShadowDepth="4"/>
+                    </Border.Effect>
+                    <Grid>
+                        <Border Background="#E0E7FF">
+                            <TextBlock Text="📖" FontSize="60" HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" Foreground="#6366F1"/>
+                        </Border>
+                        <Image Source="{Binding Book.CoverImagePath}" Stretch="UniformToFill"
+                               Visibility="{Binding Book.CoverImagePath, Converter={StaticResource NullToVisibilityConverter}}"/>
+                    </Grid>
+                </Border>
+
+                <StackPanel Grid.Column="1">
+                    <TextBlock Text="{Binding Book.Title}" FontSize="26" FontWeight="Bold"
+                               Foreground="#1A1A2E" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    <TextBlock FontSize="14" Foreground="#6C757D" Margin="0,0,0,8">
+                        <Run Text="Автор: "/><Run Text="{Binding Book.Author.DisplayName}" FontWeight="SemiBold"/>
+                    </TextBlock>
+                    <TextBlock Text="{Binding Book.AverageRating, Converter={StaticResource RatingToStarsConverter}}"
+                               FontSize="16" Foreground="#F59E0B" Margin="0,0,0,8"/>
+                    <TextBlock Text="{Binding Book.Description}" TextWrapping="Wrap"
+                               Foreground="#495057" FontSize="13" LineHeight="22" Margin="0,0,0,12"/>
+
+                    <!-- Жанры -->
+                    <ItemsControl ItemsSource="{Binding Book.BookGenres}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="#0F3460" CornerRadius="4" Padding="8,3" Margin="0,0,6,4">
+                                    <TextBlock Text="{Binding Genre.Name}" Foreground="White" FontSize="11"/>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Кнопки действий -->
+                    <WrapPanel Margin="0,12,0,0">
+                        <Button Content="📖 Читать" Style="{StaticResource PrimaryButton}"
+                                Command="{Binding ReadCommand}" Margin="0,0,8,8"/>
+
+                        <ComboBox Width="130" Margin="0,0,8,8" FontSize="12"
+                                  SelectionChanged="AddToList_Changed" SelectedIndex="0">
+                            <ComboBoxItem Content="+ В список..." Foreground="#ADB5BD" IsEnabled="False"/>
+                            <ComboBoxItem Content="Читаю"/>
+                            <ComboBoxItem Content="В планах"/>
+                            <ComboBoxItem Content="Прочитано"/>
+                            <ComboBoxItem Content="Заброшено"/>
+                        </ComboBox>
+
+                        <Button Content="🚩 Жалоба на книгу" Style="{StaticResource DangerButton}"
+                                Margin="0,0,8,8" Click="ReportBook_Click"/>
+                        <Button Content="⚠ Жалоба на автора" Style="{StaticResource SecondaryButton}"
+                                Margin="0,0,8,8" Click="ReportAuthor_Click"/>
+
+                        <Button Content="🧊 Заморозить книгу" Style="{StaticResource DangerButton}"
+                                Margin="0,0,8,8" Click="FreezeBook_Click"
+                                Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Grid>
+
+            <Separator Margin="0,0,0,16"/>
+
+            <!-- Отзывы -->
+            <TextBlock Text="💬 Отзывы" FontSize="18" FontWeight="Bold" Foreground="#1A1A2E" Margin="0,0,0,12"/>
+
+            <!-- Форма отзыва -->
+            <Border Background="White" CornerRadius="8" Padding="16" Margin="0,0,0,16"
+                    Visibility="{Binding UserHasReviewed, Converter={StaticResource InverseBoolToVisibilityConverter}}">
+                <Border.Effect>
+                    <DropShadowEffect Color="Black" Opacity="0.05" BlurRadius="6" ShadowDepth="1"/>
+                </Border.Effect>
+                <StackPanel>
+                    <TextBlock Text="Оставить отзыв" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <TextBlock Text="Оценка: " VerticalAlignment="Center" FontSize="13"/>
+                        <ComboBox x:Name="RatingCombo" Width="80" SelectedIndex="4" FontSize="13"
+                                  SelectionChanged="Rating_Changed">
+                            <ComboBoxItem Content="1 ★"/>
+                            <ComboBoxItem Content="2 ★★"/>
+                            <ComboBoxItem Content="3 ★★★"/>
+                            <ComboBoxItem Content="4 ★★★★"/>
+                            <ComboBoxItem Content="5 ★★★★★"/>
+                        </ComboBox>
+                    </StackPanel>
+                    <TextBox Text="{Binding ReviewText, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource InputStyle}" Height="80" TextWrapping="Wrap"
+                             AcceptsReturn="True" Margin="0,0,0,8"/>
+                    <Button Content="Опубликовать отзыв" Style="{StaticResource SuccessButton}"
+                            HorizontalAlignment="Left" Command="{Binding AddReviewCommand}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Список отзывов -->
+            <ItemsControl ItemsSource="{Binding Reviews}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type models:Review}">
+                        <Border Background="White" CornerRadius="8" Padding="16" Margin="0,0,0,10">
+                            <Border.Effect>
+                                <DropShadowEffect Color="Black" Opacity="0.05" BlurRadius="6" ShadowDepth="1"/>
+                            </Border.Effect>
+                            <StackPanel>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                        <TextBlock Text="{Binding User.DisplayName}" FontWeight="SemiBold" FontSize="13"/>
+                                        <TextBlock Text="{Binding Rating, Converter={StaticResource RatingToStarsConverter}}"
+                                                   Foreground="#F59E0B" Margin="12,0,0,0"/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" Text="{Binding CreatedAt, StringFormat=dd.MM.yyyy}"
+                                               Foreground="#ADB5BD" FontSize="11" VerticalAlignment="Center"/>
+                                </Grid>
+                                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" Foreground="#495057" FontSize="13"/>
+                                <WrapPanel Margin="0,8,0,0">
+                                    <Button Content="🚩 Пожаловаться"
+                                            Background="Transparent" BorderThickness="0" Foreground="#DC3545"
+                                            FontSize="11" Cursor="Hand" Tag="{Binding}"
+                                            Click="ReportReview_Click" Margin="0,0,12,0"/>
+                                    <Button Content="🧊 Заморозить отзыв"
+                                            Background="Transparent" BorderThickness="0" Foreground="#6C757D"
+                                            FontSize="11" Cursor="Hand" Tag="{Binding}"
+                                            Click="FreezeReview_Click"
+                                            Visibility="{Binding DataContext.IsAdmin, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
